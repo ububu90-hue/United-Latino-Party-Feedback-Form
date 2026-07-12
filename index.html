@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>United Latino Party — Feedback</title>
+  <style>
+    :root{
+      --bg:#160b20;
+      --card:#25112f;
+      --card2:#30163d;
+      --gold:#ffc857;
+      --orange:#ff8c42;
+      --pink:#ff4f87;
+      --text:#fff7e8;
+      --muted:#d7c8de;
+      --line:rgba(255,255,255,.12);
+      --shadow:0 24px 70px rgba(0,0,0,.32);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255,79,135,.22), transparent 34%),
+        radial-gradient(circle at 90% 10%, rgba(255,200,87,.18), transparent 32%),
+        linear-gradient(180deg,#130918,#20102a 46%,#110817);
+      min-height:100vh;
+    }
+    .wrap{max-width:920px;margin:auto;padding:28px 16px 70px}
+    .hero{
+      padding:42px 26px 34px;
+      border:1px solid var(--line);
+      border-radius:28px;
+      background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.025));
+      box-shadow:var(--shadow);
+      text-align:center;
+      overflow:hidden;
+      position:relative;
+    }
+    .eyebrow{font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-size:.78rem}
+    h1{font-size:clamp(2.25rem,7vw,4.6rem);line-height:.95;margin:14px 0 8px;text-transform:uppercase}
+    h1 span{display:block;color:var(--gold)}
+    .lead{max-width:680px;margin:18px auto 0;color:var(--muted);font-size:1.05rem;line-height:1.6}
+    .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+    .badge{padding:9px 13px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:700;font-size:.9rem}
+    .section{
+      margin-top:20px;
+      background:linear-gradient(145deg,rgba(48,22,61,.95),rgba(30,13,39,.95));
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:24px;
+      box-shadow:0 14px 40px rgba(0,0,0,.18);
+    }
+    .section h2{margin:0 0 6px;font-size:1.55rem}
+    .section-intro{margin:0 0 22px;color:var(--muted)}
+    .field{margin:0 0 24px}
+    .field:last-child{margin-bottom:0}
+    label.question{display:block;font-weight:800;line-height:1.4;margin-bottom:11px}
+    .required{color:var(--gold)}
+    .options{display:grid;gap:10px}
+    .options.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .options.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .option{
+      display:flex;align-items:center;gap:10px;
+      padding:13px 14px;border:1px solid var(--line);border-radius:14px;
+      background:rgba(255,255,255,.04);cursor:pointer;transition:.2s;
+    }
+    .option:hover{transform:translateY(-1px);border-color:rgba(255,200,87,.55)}
+    input[type=radio],input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px;flex:0 0 auto}
+    textarea{
+      width:100%;min-height:115px;resize:vertical;border-radius:15px;
+      border:1px solid var(--line);padding:14px 15px;
+      background:rgba(10,4,14,.42);color:var(--text);font:inherit;outline:none;
+    }
+    textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,200,87,.12)}
+    .scale-head{display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:.86rem;margin-bottom:8px}
+    .scale{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+    .scale label{position:relative}
+    .scale input{position:absolute;opacity:0;pointer-events:none}
+    .scale span{
+      display:grid;place-items:center;aspect-ratio:1;border-radius:10px;
+      border:1px solid var(--line);background:rgba(255,255,255,.04);
+      cursor:pointer;font-weight:800;transition:.15s;
+    }
+    .scale input:checked + span{background:var(--gold);color:#241126;border-color:var(--gold);transform:translateY(-2px)}
+    .optional{color:var(--muted);font-weight:500}
+    .submit{
+      width:100%;border:0;border-radius:16px;padding:17px 20px;
+      font-size:1.05rem;font-weight:900;cursor:pointer;color:#241126;
+      background:linear-gradient(90deg,var(--gold),var(--orange));
+      box-shadow:0 12px 30px rgba(255,140,66,.24);
+    }
+    .submit:disabled{opacity:.55;cursor:not-allowed}
+    .privacy{text-align:center;color:var(--muted);font-size:.88rem;margin:13px 0 0}
+    .status{display:none;margin-top:15px;padding:14px;border-radius:14px;text-align:center;font-weight:700}
+    .status.ok{display:block;background:rgba(73,209,142,.16);border:1px solid rgba(73,209,142,.4)}
+    .status.err{display:block;background:rgba(255,79,135,.14);border:1px solid rgba(255,79,135,.4)}
+    .success{display:none;text-align:center;padding:60px 24px}
+    .success h2{font-size:2.4rem;margin-bottom:10px;color:var(--gold)}
+    @media(max-width:680px){
+      .options.two,.options.three{grid-template-columns:1fr}
+      .section{padding:20px 16px}
+      .scale{gap:4px}
+      .scale span{font-size:.8rem;border-radius:8px}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div id="formView">
+    <header class="hero">
+      <div class="eyebrow">Cluj-Napoca</div>
+      <h1>United Latino Party <span>Feedback</span></h1>
+      <p class="lead">Prima unire a tuturor școlilor de dans latino din Cluj-Napoca. Spune-ne sincer cum a fost și ce putem face mai bine.</p>
+      <div class="badges">
+        <div class="badge">Anonim</div>
+        <div class="badge">~3 minute</div>
+        <div class="badge">100% sincer</div>
+      </div>
+    </header>
+
+    <form id="feedbackForm" action="https://formsubmit.co/suta.vlad@yahoo.com" method="POST">
+      <input type="hidden" name="_subject" value="Feedback nou — United Latino Party">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="text" name="_honey" style="display:none">
+      <section class="section">
+        <h2>Despre tine</h2>
+        <p class="section-intro">Doar câteva informații generale. Nu solicităm nume, e-mail sau telefon.</p>
+
+        <div class="field">
+          <label class="question">Ești... <span class="required">*</span></label>
+          <div class="options three">
+            <label class="option"><input required type="radio" name="01. Ești" value="Fată"> Fată</label>
+            <label class="option"><input type="radio" name="01. Ești" value="Băiat"> Băiat</label>
+            <label class="option"><input type="radio" name="01. Ești" value="Prefer să nu spun"> Prefer să nu spun</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="question">De cât timp dansezi dans latino? <span class="required">*</span></label>
+          <div class="options two">
+            <label class="option"><input required type="radio" name="02. Experiență dans latino" value="Sub 6 luni"> Sub 6 luni</label>
+            <label class="option"><input type="radio" name="02. Experiență dans latino" value="6 luni – 1 an"> 6 luni – 1 an</label>
+            <label class="option"><input type="radio" name="02. Experiență dans latino" value="1 – 2 ani"> 1 – 2 ani</label>
+            <label class="option"><input type="radio" name="02. Experiență dans latino" value="2 – 4 ani"> 2 – 4 ani</label>
+            <label class="option"><input type="radio" name="02. Experiență dans latino" value="4+ ani"> 4+ ani</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="question">Nivelul tău de dans <span class="required">*</span></label>
+          <div class="options two">
+            <label class="option"><input required type="radio" name="03. Nivel" value="Începător"> Începător</label>
+            <label class="option"><input type="radio" name="03. Nivel" value="Intermediar"> Intermediar</label>
+            <label class="option"><input type="radio" name="03. Nivel" value="Avansat"> Avansat</label>
+            <label class="option"><input type="radio" name="03. Nivel" value="Instructor / Profesor"> Instructor / Profesor</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="question">Ce stiluri de dans preferi? <span class="required">*</span></label>
+          <div class="options two">
+            <label class="option"><input type="checkbox" name="04. Stiluri preferate" value="Salsa"> Salsa</label>
+            <label class="option"><input type="checkbox" name="04. Stiluri preferate" value="Bachata"> Bachata</label>
+            <label class="option"><input type="checkbox" name="04. Stiluri preferate" value="Kizomba"> Kizomba</label>
+            <label class="option"><input type="checkbox" name="04. Stiluri preferate" value="Zouk"> Zouk</label>
+            <label class="option"><input type="checkbox" name="04. Stiluri preferate" value="Le dansez pe toate"> Le dansez pe toate</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="question">De unde ești? <span class="required">*</span></label>
+          <div class="options two">
+            <label class="option"><input required type="radio" name="05. Oraș" value="Cluj-Napoca"> Cluj-Napoca</label>
+            <label class="option"><input type="radio" name="05. Oraș" value="Alt oraș"> Alt oraș</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Cum a fost seara?</h2>
+        <p class="section-intro">Alege o notă de la 1 la 10.</p>
+        <div class="field">
+      <label class="question">CONCEPTUL — Cât de tare ți s-a părut ideea? <span class="required">*</span></label>
+      <div class="scale-head"><span>Meh</span><span>Visul meu!</span></div>
+      <div class="scale"><label><input required type="radio" name="06. Notă concept" value="1"><span>1</span></label><label><input type="radio" name="06. Notă concept" value="2"><span>2</span></label><label><input type="radio" name="06. Notă concept" value="3"><span>3</span></label><label><input type="radio" name="06. Notă concept" value="4"><span>4</span></label><label><input type="radio" name="06. Notă concept" value="5"><span>5</span></label><label><input type="radio" name="06. Notă concept" value="6"><span>6</span></label><label><input type="radio" name="06. Notă concept" value="7"><span>7</span></label><label><input type="radio" name="06. Notă concept" value="8"><span>8</span></label><label><input type="radio" name="06. Notă concept" value="9"><span>9</span></label><label><input type="radio" name="06. Notă concept" value="10"><span>10</span></label></div>
+    </div><div class="field">
+      <label class="question">LOCAȚIA — ring de dans, spațiu, acustică, temperatură <span class="required">*</span></label>
+      <div class="scale-head"><span>Neadecvată</span><span>Made for dancing</span></div>
+      <div class="scale"><label><input required type="radio" name="07. Notă locație" value="1"><span>1</span></label><label><input type="radio" name="07. Notă locație" value="2"><span>2</span></label><label><input type="radio" name="07. Notă locație" value="3"><span>3</span></label><label><input type="radio" name="07. Notă locație" value="4"><span>4</span></label><label><input type="radio" name="07. Notă locație" value="5"><span>5</span></label><label><input type="radio" name="07. Notă locație" value="6"><span>6</span></label><label><input type="radio" name="07. Notă locație" value="7"><span>7</span></label><label><input type="radio" name="07. Notă locație" value="8"><span>8</span></label><label><input type="radio" name="07. Notă locație" value="9"><span>9</span></label><label><input type="radio" name="07. Notă locație" value="10"><span>10</span></label></div>
+    </div><div class="field">
+      <label class="question">ORGANIZAREA GENERALĂ <span class="required">*</span></label>
+      <div class="scale-head"><span>Haos</span><span>Totul ca la carte</span></div>
+      <div class="scale"><label><input required type="radio" name="08. Notă organizare" value="1"><span>1</span></label><label><input type="radio" name="08. Notă organizare" value="2"><span>2</span></label><label><input type="radio" name="08. Notă organizare" value="3"><span>3</span></label><label><input type="radio" name="08. Notă organizare" value="4"><span>4</span></label><label><input type="radio" name="08. Notă organizare" value="5"><span>5</span></label><label><input type="radio" name="08. Notă organizare" value="6"><span>6</span></label><label><input type="radio" name="08. Notă organizare" value="7"><span>7</span></label><label><input type="radio" name="08. Notă organizare" value="8"><span>8</span></label><label><input type="radio" name="08. Notă organizare" value="9"><span>9</span></label><label><input type="radio" name="08. Notă organizare" value="10"><span>10</span></label></div>
+    </div><div class="field">
+      <label class="question">ATMOSFERA & VIBE-UL SERII <span class="required">*</span></label>
+      <div class="scale-head"><span>Stins</span><span>De neuitat</span></div>
+      <div class="scale"><label><input required type="radio" name="09. Notă atmosferă" value="1"><span>1</span></label><label><input type="radio" name="09. Notă atmosferă" value="2"><span>2</span></label><label><input type="radio" name="09. Notă atmosferă" value="3"><span>3</span></label><label><input type="radio" name="09. Notă atmosferă" value="4"><span>4</span></label><label><input type="radio" name="09. Notă atmosferă" value="5"><span>5</span></label><label><input type="radio" name="09. Notă atmosferă" value="6"><span>6</span></label><label><input type="radio" name="09. Notă atmosferă" value="7"><span>7</span></label><label><input type="radio" name="09. Notă atmosferă" value="8"><span>8</span></label><label><input type="radio" name="09. Notă atmosferă" value="9"><span>9</span></label><label><input type="radio" name="09. Notă atmosferă" value="10"><span>10</span></label></div>
+    </div>
+      </section>
+
+      <section class="section">
+        <h2>Muzică & DJs</h2>
+        <p class="section-intro">Lasă necompletate notele pentru sălile sau DJ-ii pe care nu i-ai ascultat.</p>
+
+        <div class="field">
+          <label class="question">În ce sală/săli ai dansat? <span class="required">*</span></label>
+          <div class="options two">
+            <label class="option"><input type="checkbox" name="10. Săli vizitate" value="Sala de Salsa & Bachata"> Sala de Salsa & Bachata</label>
+            <label class="option"><input type="checkbox" name="10. Săli vizitate" value="Sala de Kizomba, Urban Kiz & Zouk"> Sala de Kizomba, Urban Kiz & Zouk</label>
+          </div>
+        </div>
+
+        <div class="field">
+      <label class="question">Muzică — Sala de Salsa & Bachata <span class="optional">(opțional)</span></label>
+      <div class="scale-head"><span>Nu m-a prins</span><span>Nu m-am putut opri</span></div>
+      <div class="scale"><label><input type="radio" name="11. Muzică Salsa & Bachata" value="1"><span>1</span></label><label><input type="radio" name="11. Muzică Salsa & Bachata" value="2"><span>2</span></label><label><input type="radio" name="11. Muzică Salsa & Bachata" value="3"><span>3</span></label><label><input type="radio" name="11. Muzică Salsa & Bachata" value="4"><span>4</span></label><label><input type="radio" name="11. Muzică Salsa & Bachata" value="5"><span>5</span></label><label><input type="radio" name="11. Muzică Salsa & Bachata" value="6"><span>6</span></label><label><input type="radio" name="11. Muzică Salsa & Bachata" value="7"><span>7</span></label><label><input type="radio" name="11. Muzică Salsa & Bachata" value="8"><span>8</span></label><label><input type="radio" name="11. Muzică Salsa & Bachata" value="9"><span>9</span></label><label><input type="radio" name="11. Muzică Salsa & Bachata" value="10"><span>10</span></label></div>
+    </div><div class="field">
+      <label class="question">DJ MORANDI <span class="optional">(opțional)</span></label>
+      <div class="scale-head"><span>Dezamăgit/ă</span><span>Îl vreau la fiecare petrecere!</span></div>
+      <div class="scale"><label><input type="radio" name="12. DJ Morandi" value="1"><span>1</span></label><label><input type="radio" name="12. DJ Morandi" value="2"><span>2</span></label><label><input type="radio" name="12. DJ Morandi" value="3"><span>3</span></label><label><input type="radio" name="12. DJ Morandi" value="4"><span>4</span></label><label><input type="radio" name="12. DJ Morandi" value="5"><span>5</span></label><label><input type="radio" name="12. DJ Morandi" value="6"><span>6</span></label><label><input type="radio" name="12. DJ Morandi" value="7"><span>7</span></label><label><input type="radio" name="12. DJ Morandi" value="8"><span>8</span></label><label><input type="radio" name="12. DJ Morandi" value="9"><span>9</span></label><label><input type="radio" name="12. DJ Morandi" value="10"><span>10</span></label></div>
+    </div><div class="field">
+      <label class="question">DJ CĂLIN <span class="optional">(opțional)</span></label>
+      <div class="scale-head"><span>Dezamăgit/ă</span><span>Îl vreau la fiecare petrecere!</span></div>
+      <div class="scale"><label><input type="radio" name="13. DJ Călin" value="1"><span>1</span></label><label><input type="radio" name="13. DJ Călin" value="2"><span>2</span></label><label><input type="radio" name="13. DJ Călin" value="3"><span>3</span></label><label><input type="radio" name="13. DJ Călin" value="4"><span>4</span></label><label><input type="radio" name="13. DJ Călin" value="5"><span>5</span></label><label><input type="radio" name="13. DJ Călin" value="6"><span>6</span></label><label><input type="radio" name="13. DJ Călin" value="7"><span>7</span></label><label><input type="radio" name="13. DJ Călin" value="8"><span>8</span></label><label><input type="radio" name="13. DJ Călin" value="9"><span>9</span></label><label><input type="radio" name="13. DJ Călin" value="10"><span>10</span></label></div>
+    </div><div class="field">
+      <label class="question">Muzică — Sala de Kizomba, Urban Kiz & Zouk <span class="optional">(opțional)</span></label>
+      <div class="scale-head"><span>Nu m-a prins</span><span>Nu m-am putut opri</span></div>
+      <div class="scale"><label><input type="radio" name="14. Muzică Kizomba Urban Kiz Zouk" value="1"><span>1</span></label><label><input type="radio" name="14. Muzică Kizomba Urban Kiz Zouk" value="2"><span>2</span></label><label><input type="radio" name="14. Muzică Kizomba Urban Kiz Zouk" value="3"><span>3</span></label><label><input type="radio" name="14. Muzică Kizomba Urban Kiz Zouk" value="4"><span>4</span></label><label><input type="radio" name="14. Muzică Kizomba Urban Kiz Zouk" value="5"><span>5</span></label><label><input type="radio" name="14. Muzică Kizomba Urban Kiz Zouk" value="6"><span>6</span></label><label><input type="radio" name="14. Muzică Kizomba Urban Kiz Zouk" value="7"><span>7</span></label><label><input type="radio" name="14. Muzică Kizomba Urban Kiz Zouk" value="8"><span>8</span></label><label><input type="radio" name="14. Muzică Kizomba Urban Kiz Zouk" value="9"><span>9</span></label><label><input type="radio" name="14. Muzică Kizomba Urban Kiz Zouk" value="10"><span>10</span></label></div>
+    </div><div class="field">
+      <label class="question">DJ A.DELA <span class="optional">(opțional)</span></label>
+      <div class="scale-head"><span>Dezamăgit/ă</span><span>Îl vreau la fiecare petrecere!</span></div>
+      <div class="scale"><label><input type="radio" name="15. DJ A.Dela" value="1"><span>1</span></label><label><input type="radio" name="15. DJ A.Dela" value="2"><span>2</span></label><label><input type="radio" name="15. DJ A.Dela" value="3"><span>3</span></label><label><input type="radio" name="15. DJ A.Dela" value="4"><span>4</span></label><label><input type="radio" name="15. DJ A.Dela" value="5"><span>5</span></label><label><input type="radio" name="15. DJ A.Dela" value="6"><span>6</span></label><label><input type="radio" name="15. DJ A.Dela" value="7"><span>7</span></label><label><input type="radio" name="15. DJ A.Dela" value="8"><span>8</span></label><label><input type="radio" name="15. DJ A.Dela" value="9"><span>9</span></label><label><input type="radio" name="15. DJ A.Dela" value="10"><span>10</span></label></div>
+    </div><div class="field">
+      <label class="question">DJ JOZSI <span class="optional">(opțional)</span></label>
+      <div class="scale-head"><span>Dezamăgit/ă</span><span>Îl vreau la fiecare petrecere!</span></div>
+      <div class="scale"><label><input type="radio" name="16. DJ Jozsi" value="1"><span>1</span></label><label><input type="radio" name="16. DJ Jozsi" value="2"><span>2</span></label><label><input type="radio" name="16. DJ Jozsi" value="3"><span>3</span></label><label><input type="radio" name="16. DJ Jozsi" value="4"><span>4</span></label><label><input type="radio" name="16. DJ Jozsi" value="5"><span>5</span></label><label><input type="radio" name="16. DJ Jozsi" value="6"><span>6</span></label><label><input type="radio" name="16. DJ Jozsi" value="7"><span>7</span></label><label><input type="radio" name="16. DJ Jozsi" value="8"><span>8</span></label><label><input type="radio" name="16. DJ Jozsi" value="9"><span>9</span></label><label><input type="radio" name="16. DJ Jozsi" value="10"><span>10</span></label></div>
+    </div>
+
+        <div class="field">
+          <label class="question">Feedback specific pentru oricare DJ? <span class="optional">(opțional)</span></label>
+          <textarea name="17. Feedback DJ" placeholder="Scrie aici..."></textarea>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Workshop</h2>
+        <div class="field">
+          <label class="question">Ai participat la workshop susținut de SONRISA DANCE CENTER & CHIC DANCE ACADEMY? <span class="required">*</span></label>
+          <div class="options two">
+            <label class="option"><input required type="radio" name="18. Participare workshop" value="Da, am participat"> Da, am participat</label>
+            <label class="option"><input type="radio" name="18. Participare workshop" value="Nu am participat"> Nu am participat</label>
+          </div>
+        </div>
+        <div class="field">
+      <label class="question">Cum apreciezi workshopul? <span class="optional">(opțional)</span></label>
+      <div class="scale-head"><span>Nu a meritat</span><span>Am învățat enorm!</span></div>
+      <div class="scale"><label><input type="radio" name="19. Notă workshop" value="1"><span>1</span></label><label><input type="radio" name="19. Notă workshop" value="2"><span>2</span></label><label><input type="radio" name="19. Notă workshop" value="3"><span>3</span></label><label><input type="radio" name="19. Notă workshop" value="4"><span>4</span></label><label><input type="radio" name="19. Notă workshop" value="5"><span>5</span></label><label><input type="radio" name="19. Notă workshop" value="6"><span>6</span></label><label><input type="radio" name="19. Notă workshop" value="7"><span>7</span></label><label><input type="radio" name="19. Notă workshop" value="8"><span>8</span></label><label><input type="radio" name="19. Notă workshop" value="9"><span>9</span></label><label><input type="radio" name="19. Notă workshop" value="10"><span>10</span></label></div>
+    </div>
+        <div class="field">
+          <label class="question">Ce ți-a plăcut și ce ai schimba la workshop? <span class="optional">(opțional)</span></label>
+          <textarea name="20. Feedback workshop" placeholder="Scrie aici..."></textarea>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Ediția 3 — 14 august</h2>
+        <div class="field">
+          <label class="question">Ce ți-a plăcut CEL MAI MULT la United Latino Party? <span class="required">*</span></label>
+          <textarea required name="21. Cel mai apreciat" placeholder="Spune-ne ce a făcut seara specială..."></textarea>
+        </div>
+        <div class="field">
+          <label class="question">Ce ar face ediția 3 din 14 august și mai bună pentru tine? <span class="required">*</span></label>
+          <textarea required name="22. Îmbunătățiri ediția 3 din 14 august" placeholder="Idei, sugestii, schimbări..."></textarea>
+        </div>
+        <div class="field">
+          <label class="question">Ai veni la ediția 3 a United Latino Party, pe 14 august? <span class="required">*</span></label>
+          <div class="options">
+            <label class="option"><input required type="radio" name="23. Participare ediția 3 din 14 august" value="Sigur da! Abia aștept!"> Sigur da! Abia aștept!</label>
+            <label class="option"><input type="radio" name="23. Participare ediția 3 din 14 august" value="Probabil da"> Probabil da</label>
+            <label class="option"><input type="radio" name="23. Participare ediția 3 din 14 august" value="Depinde"> Depinde de locație, DJs sau format</label>
+            <label class="option"><input type="radio" name="23. Participare ediția 3 din 14 august" value="Probabil nu"> Probabil nu</label>
+            <label class="option"><input type="radio" name="23. Participare ediția 3 din 14 august" value="Nu știu încă"> Nu știu încă</label>
+          </div>
+        </div>
+        <div class="field">
+          <label class="question">Alte gânduri sau mesaje pentru organizatori? <span class="optional">(opțional)</span></label>
+          <textarea name="24. Alte gânduri" placeholder="Orice vrei să ne transmiți..."></textarea>
+        </div>
+      </section>
+
+      <section class="section">
+        <button class="submit" id="submitBtn" type="submit">Trimite feedback →</button>
+        <p class="privacy">Răspunsurile sunt complet anonime. Formularul nu solicită și nu salvează numele, e-mailul sau numărul de telefon.</p>
+        <div id="status" class="status"></div>
+      </section>
+    </form>
+  </div>
+
+  <div id="successView" class="hero success">
+    <div class="eyebrow">Feedback trimis</div>
+    <h2>Mulțumim din suflet!</h2>
+    <p class="lead">Feedback-ul tău contează enorm pentru ediția 3 din 14 august a United Latino Party.</p>
+  </div>
+</div>
+
+<script>
+  document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+    const styles = document.querySelectorAll('[name="04. Stiluri preferate"]:checked');
+    const rooms = document.querySelectorAll('[name="10. Săli vizitate"]:checked');
+    const status = document.getElementById('status');
+
+    if (styles.length === 0 || rooms.length === 0) {
+      e.preventDefault();
+      status.className = 'status err';
+      status.textContent = 'Selectează cel puțin un stil preferat și cel puțin o sală.';
+      status.scrollIntoView({behavior: 'smooth', block: 'center'});
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Se trimite...';
+  });
+</script>
+</body>
+</html>
